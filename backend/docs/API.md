@@ -152,3 +152,56 @@ Registration trims names/emails, normalizes email case, accepts only existing op
 Requires a Bearer token. Updates the signed-in user's profile. Accepted fields: full_name (trimmed, 2–150 characters), phone (up to 20 characters or null), area_id (an existing positive area ID or null). Send at least one field. Other fields, including role, email and id, are rejected with 400. Returns the updated public profile; password hashes are excluded.
 
 GET /auth/me returns the signed-in user's public profile for the Profile page.
+
+
+### GET /reports (search)
+New query `q`: matches the reference number, description, or reporter name. Items now include
+`assigned_to` and `assigned_to_name`.
+
+### PATCH /reports/:id/assign (admin only)
+```json
+{ "collector_id": 2 }
+```
+Responses: `200` returns the report (with an `Assigned to ...` entry in `history`), `400` not a collector,
+`403`, `404`, `409` the report is already resolved or rejected.
+
+## Stats
+
+### GET /stats/summary (admin only)
+Returns `total`, `by_status`, `by_category`, and `unassigned_open` (open reports with no collector).
+
+## Users
+
+### GET /users/collectors (admin only)
+Lists collector accounts (`id`, `full_name`, `email`) for the assign dropdown.
+
+## Collection runs
+
+One run = one schedule on one date. Runs are created automatically for today's active schedules
+(Philippine time, Asia/Manila). A `pending` run whose `end_time` has passed becomes `missed`.
+Statuses: `pending`, `collected`, `partial`, `not_collected`, `missed`.
+
+### GET /runs/today (admin and collector)
+Today's runs with `area_name`, `barangay_name`, `start_time`, `end_time`, `waste_types`, `status`,
+`reason`, `marked_by_name`, and `marked_at`.
+
+### PATCH /runs/:id (collector and admin)
+```json
+{ "status": "not_collected", "reason": "Truck breakdown" }
+```
+`status`: `collected`, `partial`, or `not_collected`. `reason` (3+ characters) is required unless `collected`.
+A run that is `pending` or `missed` can be marked once. Responses: `200`, `400`, `403`, `404`,
+`409` already marked.
+
+### GET /runs (admin only)
+Query: `date` (YYYY-MM-DD, default today), `status`, `area_id`.
+
+### GET /runs/mine (resident only)
+Runs for the resident's own area for the last 7 days, to show "Collected at ..." in the app.
+
+
+## Errors and limits
+- Unknown `/api/...` routes return `404` `Route not found`; a malformed JSON body returns `400` `Invalid JSON body`.
+- `POST /auth/login` allows 10 failed attempts per IP every 15 minutes (`429` after that; successful logins are not counted).
+  `POST /auth/register` allows 20 requests per IP every 15 minutes. Both can be changed with
+  `LOGIN_RATE_LIMIT` and `REGISTER_RATE_LIMIT` in `.env`.

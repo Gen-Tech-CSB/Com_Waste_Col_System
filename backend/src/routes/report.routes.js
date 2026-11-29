@@ -9,5 +9,6 @@ router.get('/', requireAuth, requireRole('admin', 'collector'), report.listAll);
 router.get('/summary', requireAuth, requireRole('admin', 'collector'), report.summary);
 router.get('/:id', requireAuth, report.getOne);
 router.patch('/:id/status', requireAuth, requireRole('admin'), report.updateStatus);
+router.patch('/:id/assign', requireAuth, requireRole('admin'), report.assign);
 
 module.exports = router;

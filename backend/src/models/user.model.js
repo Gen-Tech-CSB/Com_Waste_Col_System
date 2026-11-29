@@ -34,3 +34,9 @@ exports.updateProfile = async (id, changes) => {
      RETURNING id, full_name, email, role, area_id, phone`, values);
   return result.rows[0];
 };
+
+exports.listCollectors = async () => {
+  const r = await pool.query(
+    "SELECT id, full_name, email FROM users WHERE role = 'collector' ORDER BY full_name");
+  return r.rows;
+};

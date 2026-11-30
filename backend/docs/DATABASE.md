@@ -83,6 +83,16 @@ The reports tables stay empty until reports are submitted.
 - `collection_runs.schedule_id` references `collection_schedules.id` — Links each collection run to its corresponding collection schedule. If a schedule is deleted, its related collection runs are also deleted (`ON DELETE CASCADE`).
 - `collection_runs.marked_by` references `users.id` — Identifies the user who marked the collection run as collected, partially collected, or not collected. This field can be `NULL` if the run has not been manually marked.
 
+## Views and functions
+
+The SQL queries live in the database (migration `006_db_routines.sql`). The Node.js models only call them.
+
+- **Views**: `v_users_public`, `v_areas`, `v_schedules`, `v_reports_list`, `v_report_details`, `v_runs`
+- **Functions**: `fn_user_*`, `fn_areas_list`, `fn_schedules_*`, `fn_schedule_*`, `fn_report_*`, `fn_reports_*`, `fn_stats_summary`, `fn_runs_*`, `fn_run_*`
+
+Example: `SELECT * FROM fn_schedules_list(1, true);`
+To change a function, add a new migration (for example `007_...sql`) that uses `CREATE OR REPLACE FUNCTION`.
+
 ## Migrations
 
 SQL files live in `backend/src/db/migrations/` and run in filename order (`001_...`, `002_...`). Each file runs once. To change the schema, add a new numbered file; do not edit one that was already merged.

@@ -68,10 +68,11 @@ Admin Login:
 - Password: admin123
 
 Development Team
-- Elopre - Frontend Developers (Flutter UI, State Management, Features)
+- Elopre - Frontend Developers (Flutter UI, State Management, Features) support Cinco
 - Bagsican - Backend Developer (Node.js and PostgreSQL - In Progress)
 - Cinco - Team Leader
 - Quezon - Project Manager
-- Tomogsok - Quality Assurance
+- Tomogsok - Quality Assurance support B
+- agsican
 
 This project is developed as part of our academic requirement for Insert Subject Name Here.
